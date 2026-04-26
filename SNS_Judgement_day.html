@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>SNS — Judgement Day Title Race</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #00C853;
+    --red: #FF1744;
+    --amber: #FFD600;
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f0f0;
+    --muted: #888;
+    --font-display: 'Bebas Neue', Impact, sans-serif;
+    --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    min-height: 100vh;
+    padding: 0;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 20px 14px;
+    text-align: center;
+  }
+
+  header h1 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    letter-spacing: 2px;
+    color: var(--amber);
+    line-height: 1;
+  }
+
+  header p {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .container { width: 100%; max-width: 480px; margin: 0 auto; padding: 12px; }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--muted);
+    margin-bottom: 10px;
+    padding-left: 2px;
+  }
+
+  /* Full houses */
+  .fh-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .fh-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 8px;
+    flex: 1;
+    text-align: center;
+    min-width: 0;
+  }
+  .fh-name { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .fh-count { font-family: var(--font-display); font-size: 28px; color: var(--amber); line-height: 1; }
+  .fh-label { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+  /* Standings */
+  .standings {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    width: 100%;
+  }
+
+  .standings-header {
+    display: flex;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .sh-pos { width: 24px; flex-shrink: 0; }
+  .sh-name { flex: 1; }
+  .sh-start { width: 36px; text-align: right; flex-shrink: 0; }
+  .sh-pts  { width: 36px; text-align: right; flex-shrink: 0; }
+  .sh-total{ width: 44px; text-align: right; flex-shrink: 0; }
+  .sh-max  { width: 34px; text-align: right; flex-shrink: 0; }
+
+  .player-row {
+    display: flex;
+    align-items: center;
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .player-row:last-child { border-bottom: none; }
+  .player-row.leader { background: rgba(0,200,83,0.07); }
+  .player-row.champion { background: rgba(0,200,83,0.15); }
+
+  .pr-pos {
+    width: 24px;
+    flex-shrink: 0;
+    font-family: var(--font-display);
+    font-size: 20px;
+    color: var(--muted);
+    line-height: 1;
+  }
+  .pr-pos.p1 { color: var(--amber); }
+
+  .pr-info { flex: 1; min-width: 0; }
+  .pr-info .name { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pr-info .sub  { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+  .pr-start { width: 36px; flex-shrink: 0; text-align: right; font-size: 12px; color: var(--muted); }
+  .pr-pts   { width: 36px; flex-shrink: 0; text-align: right; font-size: 13px; font-weight: 500; color: var(--green); }
+  .pr-total { width: 44px; flex-shrink: 0; text-align: right; font-family: var(--font-display); font-size: 22px; line-height: 1; color: var(--text); }
+  .pr-total.leader-total { color: var(--amber); }
+  .pr-max   { width: 34px; flex-shrink: 0; text-align: right; font-size: 11px; color: var(--muted); }
+
+  .badge {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+  .badge-elim  { background: rgba(255,23,68,0.15);  color: var(--red);   }
+  .badge-champ { background: rgba(0,200,83,0.2);    color: var(--green); }
+
+  /* Matches */
+  .match-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+
+  .match-teams {
+    display: flex;
+    align-items: center;
+    padding: 12px 14px 10px;
+    gap: 8px;
+  }
+
+  .match-team      { font-size: 15px; font-weight: 600; flex: 1; }
+  .match-team.away { text-align: right; }
+
+  .match-vs {
+    font-family: var(--font-display);
+    font-size: 14px;
+    color: var(--muted);
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .match-btns {
+    display: flex;
+    border-top: 1px solid var(--border);
+  }
+
+  .mbtn {
+    flex: 1;
+    padding: 10px 8px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mbtn:last-child { border-right: none; }
+  .mbtn:active { opacity: 0.7; }
+  .mbtn.active-home { background: rgba(0,200,83,0.15); color: var(--green); }
+  .mbtn.active-away { background: rgba(0,120,255,0.15); color: #4fc3f7; }
+
+  .match-result-label {
+    font-size: 10px;
+    text-align: center;
+    padding: 5px;
+    background: var(--surface2);
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    letter-spacing: 0.05em;
+  }
+  .match-result-label.has-result { color: var(--amber); }
+
+  /* Scenario */
+  .scenario {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+  .scenario strong { color: var(--text); font-weight: 600; }
+  .scenario .line  { margin-bottom: 6px; }
+  .scenario .line:last-child { margin-bottom: 0; }
+
+  .reset-wrap { text-align: center; margin-top: 16px; margin-bottom: 4px; }
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 13px;
+    padding: 10px 24px;
+    border-radius: 20px;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reset-btn:active { opacity: 0.7; }
+
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: 11px;
+    color: #444;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SNS</h1>
+  <p>Judgement Day — Season Nineteen</p>
+</header>
+
+<div class="container">
+
+  <p class="section-title" style="margin-top:4px;">Full Houses (tiebreaker)</p>
+  <div class="fh-row" id="fh-row"></div>
+
+  <p class="section-title">Standings</p>
+  <div class="standings">
+    <div class="standings-header">
+      <span class="sh-pos">#</span>
+      <span class="sh-name">Captain</span>
+      <span class="sh-start">Start</span>
+      <span class="sh-pts">+Pts</span>
+      <span class="sh-total">Total</span>
+      <span class="sh-max">Max</span>
+    </div>
+    <div id="standings-body"></div>
+  </div>
+
+  <p class="section-title">Results</p>
+  <div id="matches-container"></div>
+
+  <div class="reset-wrap">
+    <button class="reset-btn" onclick="resetAll()">Reset all results</button>
+  </div>
+
+  <div class="scenario" id="scenario"></div>
+
+</div>
+
+<footer>SNS Judgement Day &bull; Tap a result to update standings</footer>
+
+<script>
+const BASE         = { Will: 78, Tom: 74, Adam: 73, Jason: 65 };
+const FULL_HOUSES  = { Will: 6,  Tom: 4,  Adam: 5,  Jason: 4  };
+const PLAYERS      = ['Will', 'Tom', 'Adam'];
+const ALL_PLAYERS  = ['Will', 'Tom', 'Adam', 'Jason'];
+const GAMES = [
+  { id: 'wj', home: 'Will',  away: 'Jason' },
+  { id: 'ta', home: 'Tom',   away: 'Adam'  },
+  { id: 'wa', home: 'Will',  away: 'Adam'  },
+  { id: 'tj', home: 'Tom',   away: 'Jason' },
+  { id: 'wt', home: 'Will',  away: 'Tom'   },
+  { id: 'aj', home: 'Adam',  away: 'Jason' },
+];
+const results = {};
+
+function sessionPts(p) {
+  const involved = GAMES.filter(g => g.home === p || g.away === p);
+  const played = involved.some(g => results[g.id]);
+  let wins = 0;
+  involved.forEach(g => {
+    const r = results[g.id];
+    if (r === 'home' && g.home === p) wins++;
+    if (r === 'away' && g.away === p) wins++;
+  });
+  return (played ? 1 : 0) + wins * 3;
+}
+
+function isFullHouse(p) {
+  const involved = GAMES.filter(g => g.home === p || g.away === p);
+  return involved.length > 0 && involved.every(g => {
+    const r = results[g.id];
+    return (r === 'home' && g.home === p) || (r === 'away' && g.away === p);
+  });
+}
+
+function sessionFH(p) { return isFullHouse(p) ? 1 : 0; }
+
+function maxPossible(p) {
+  const involved = GAMES.filter(g => g.home === p || g.away === p);
+  const played   = involved.some(g => results[g.id]);
+  const unplayed = involved.filter(g => !results[g.id]).length;
+  const attAvail = played ? 0 : (unplayed > 0 ? 1 : 0);
+  return BASE[p] + sessionPts(p) + attAvail + unplayed * 3;
+}
+
+function getStandings() {
+  return PLAYERS.map(p => ({
+    name: p,
+    base: BASE[p],
+    session: sessionPts(p),
+    total: BASE[p] + sessionPts(p),
+    max: maxPossible(p),
+    fh: FULL_HOUSES[p] + sessionFH(p),
+  })).sort((a, b) => b.total !== a.total ? b.total - a.total : b.fh - a.fh);
+}
+
+function renderFH() {
+  const el = document.getElementById('fh-row');
+  el.innerHTML = '';
+  PLAYERS.forEach(p => {
+    const total = FULL_HOUSES[p] + sessionFH(p);
+    el.innerHTML += `<div class="fh-card">
+      <div class="fh-name">${p}</div>
+      <div class="fh-count">${total}</div>
+      <div class="fh-label">full house${total !== 1 ? 's' : ''}</div>
+    </div>`;
+  });
+}
+
+function renderStandings() {
+  const st = getStandings();
+  const body = document.getElementById('standings-body');
+  body.innerHTML = '';
+  const leaderTotal = st[0].total;
+  const leaderFH    = st[0].fh;
+
+  st.forEach((p, i) => {
+    const othersMax = st.filter(x => x.name !== p.name).reduce((m, x) => Math.max(m, x.max), 0);
+    const isChamp = p.total > othersMax;
+    const isElim  = !isChamp && (p.max < leaderTotal || (p.max === leaderTotal && p.fh < leaderFH));
+
+    let badge = '';
+    if (isChamp) badge = `<span class="badge badge-champ">Champion</span>`;
+    else if (isElim) badge = `<span class="badge badge-elim">Out</span>`;
+
+    const sessionStr = p.session > 0 ? `+${p.session}` : '—';
+
+    body.innerHTML += `<div class="player-row ${isChamp ? 'champion' : i === 0 ? 'leader' : ''}">
+      <div class="pr-pos ${i === 0 ? 'p1' : ''}">${i + 1}</div>
+      <div class="pr-info">
+        <div class="name">${p.name}${badge}</div>
+        <div class="sub">${p.fh} FH &bull; max ${p.max}</div>
+      </div>
+      <div class="pr-start">${p.base}</div>
+      <div class="pr-pts">${sessionStr}</div>
+      <div class="pr-total ${i === 0 ? 'leader-total' : ''}">${p.total}</div>
+      <div class="pr-max">${p.max}</div>
+    </div>`;
+  });
+}
+
+function renderMatches() {
+  const el = document.getElementById('matches-container');
+  el.innerHTML = '';
+  GAMES.forEach(g => {
+    const r = results[g.id];
+    let label = 'No result yet';
+    if (r === 'home') label = `${g.home} wins`;
+    if (r === 'away') label = `${g.away} wins`;
+    el.innerHTML += `<div class="match-card">
+      <div class="match-teams">
+        <div class="match-team">${g.home}</div>
+        <div class="match-vs">VS</div>
+        <div class="match-team away">${g.away}</div>
+      </div>
+      <div class="match-btns">
+        <button class="mbtn ${r === 'home' ? 'active-home' : ''}" onclick="setResult('${g.id}','home')">${g.home} wins</button>
+        <button class="mbtn ${r === 'away' ? 'active-away' : ''}" onclick="setResult('${g.id}','away')">${g.away} wins</button>
+      </div>
+      <div class="match-result-label ${r ? 'has-result' : ''}">${label}</div>
+    </div>`;
+  });
+}
+
+function renderScenario() {
+  const st = getStandings();
+  const d  = {};
+  ALL_PLAYERS.forEach(p => d[p] = { total: BASE[p] + sessionPts(p), max: maxPossible(p), fh: FULL_HOUSES[p] + sessionFH(p) });
+  const leader = st[0];
+  const lines  = [];
+
+  const willClinched = d['Will'].total > st.filter(x => x.name !== 'Will').reduce((m, x) => Math.max(m, x.max), 0);
+  if (willClinched) {
+    lines.push(`<div class="line">🏆 <strong>Will</strong> has clinched the title — unreachable.</div>`);
+  } else {
+    lines.push(`<div class="line"><strong>Will</strong> leads on <strong>${d['Will'].total}</strong> (max ${d['Will'].max}, ${d['Will'].fh} full houses). Two wins and he's crowned champion.</div>`);
+  }
+
+  const tomElim = d['Tom'].max < leader.total || (d['Tom'].max === leader.total && leader.name !== 'Tom' && d['Tom'].fh < leader.fh);
+  if (tomElim) {
+    lines.push(`<div class="line"><strong>Tom</strong> is eliminated — max ${d['Tom'].max} can't catch the leader.</div>`);
+  } else {
+    lines.push(`<div class="line"><strong>Tom</strong> can win: needs to outscore Will by two wins. The head-to-head vs Will is crucial.</div>`);
+  }
+
+  const adamElim = d['Adam'].max < leader.total || (d['Adam'].max === leader.total && leader.name !== 'Adam' && d['Adam'].fh < leader.fh);
+  if (adamElim) {
+    lines.push(`<div class="line"><strong>Adam</strong> is eliminated — max ${d['Adam'].max} can't catch the leader.</div>`);
+  } else {
+    lines.push(`<div class="line"><strong>Adam</strong> can win: needs minimum two wins plus Will and Tom to both drop points.</div>`);
+  }
+
+  document.getElementById('scenario').innerHTML = lines.join('');
+}
+
+function setResult(id, val) {
+  results[id] = results[id] === val ? null : val;
+  renderAll();
+}
+
+function resetAll() {
+  GAMES.forEach(g => delete results[g.id]);
+  renderAll();
+}
+
+function renderAll() {
+  renderFH();
+  renderStandings();
+  renderMatches();
+  renderScenario();
+}
+
+renderAll();
+</script>
+</body>
+</html>
